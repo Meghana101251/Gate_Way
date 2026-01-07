@@ -1,0 +1,1826 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Registration</title>
+    <style>
+        /* Base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            color: #333;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+            background-image:url("https://i.pinimg.com/236x/4b/03/4e/4b034e90639822135544e5c7f81df769.jpg");
+          background-repeat: no-repeat;
+          background-size: cover;
+        }
+     /* Logo container styles */
+        .logo-container {
+            text-align: center;
+            padding: 2rem 0;
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .logo {
+            height: 60px;
+            transition: filter 0.3s ease;
+        }
+
+        .logo:hover {
+            filter: brightness(1.1);
+        }
+
+        /* Boards container styles */
+        .boards-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .board {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #e1e8ed;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .board::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(52, 152, 219, 0.05);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .board:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.15);
+            border-color: #3498db;
+        }
+
+        .board:hover::before {
+            opacity: 1;
+        }
+
+        /* Board header styles */
+        .board h2 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-align: center;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .board h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background-color: #3498db;
+            transition: width 0.3s ease;
+        }
+
+        .board:hover h2::after {
+            width: 50%;
+        }
+
+        /* Photo capture styles */
+        .photo-capture {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .photo-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 3px solid #3498db;
+            margin: 0 auto 1rem;
+            overflow: hidden;
+            position: relative;
+            background: #f5f5f5;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .photo-preview:hover {
+            border-color: #2980b9;
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+            transform: scale(1.02);
+        }
+
+        .photo-preview img,
+        .photo-preview video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Button styles */
+        .capture-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .capture-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(231, 76, 60, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .capture-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+        .capture-btn:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        .capture-btn.retake {
+            background: #e74c3c;
+        }
+
+        .capture-btn.retake:hover {
+            background: #c0392b;
+        }
+
+        /* Form styles */
+        .input-group, .detail-group {
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-group:hover, .detail-group:hover {
+            transform: translateX(5px);
+        }
+
+        .input-group label, .detail-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .input-group:hover label, .detail-group:hover label {
+            color: #3498db;
+        }
+
+        .input-group input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group input:hover, select:hover {
+            border-color: #3498db;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .input-group input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 12px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Department buttons styles */
+        .department-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .dept-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dept-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(52, 152, 219, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .dept-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+        }
+
+        .dept-btn:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        .dept-btn.active {
+            background: #3498db;
+            color: white;
+            transform: scale(0.98);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Course dropdown styles */
+        .course-dropdown {
+            display: none;
+            margin-top: 1rem;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .course-dropdown.active {
+            display: block;
+        }
+
+        /* Submit and action button styles */
+        .submit-btn, .action-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn::after, .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .submit-btn:hover::after, .action-btn:hover::after {
+            width: 300%;
+            height: 300%;
+        }
+
+        .submit-btn:hover, .action-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .submit-btn:active, .action-btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .clear-btn {
+            background-color: #e74c3c;
+        }
+
+        .clear-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Detail group styles */
+        .detail-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid #e1e8ed;
+            margin: 1rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .detail-group:hover {
+            border-color: #3498db;
+            background: rgba(52, 152, 219, 0.05);
+            transform: translateX(5px);
+        }
+
+        .detail-group label {
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .detail-group span {
+            color: #2c3e50;
+            transition: all 0.3s ease;
+        }
+
+        .detail-group:hover span {
+            color: #3498db;
+            transform: translateX(5px);
+        }
+
+        /* Sender section styles */
+        .sender-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+            transition: all 0.3s ease;
+        }
+
+        .sender-section:hover {
+            border-top-color: #3498db;
+            background-color: rgba(52, 152, 219, 0.05);
+            padding: 1rem;
+            border-radius: 5px;
+        }
+
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Success popup styles */
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+        }
+
+        .popup.show {
+            display: block;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .popup-content {
+            margin-bottom: 20px;
+        }
+
+        .popup-icon {
+            color: #2ecc71;
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .popup-message {
+            font-size: 18px;
+            color: #2c3e50;
+        }
+
+        .popup-close {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            background: #2980b9;
+        }
+
+        /* Print styles */
+        @media print {
+            body * {
+                visibility: hidden; /* Hide everything by default */
+            }
+
+            #visitor-details,
+            #visitor-details * {
+                visibility: visible; /* Show only the visitor details */
+            }
+
+            #visitor-details {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px; /* Add padding for better spacing */
+                font-size: 14px; /* Adjust font size for print */
+            }
+
+            .detail-group {
+                margin-bottom: 10px; /* Add spacing between detail groups */
+            }
+
+            .detail-group label {
+                font-weight: bold; /* Make labels bold for better readability */
+            }
+
+            .photo-preview {
+                width: 100px; /* Adjust photo size for print */
+                height: 100px;
+                margin: 0 auto 10px; /* Center the photo and add spacing */
+            }
+
+            .no-print {
+                display: none !important; /* Hide elements that should not be printed */
+            }
+
+            @page {
+                size: A4; /* Set the page size to A4 */
+                margin: 1cm; /* Add margins for better layout */
+            }
+        }
+        .menu-bar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            display: none;
+            /* Initially hidden */
+        }
+        
+        .menu-bar.active {
+            display: block;
+        }
+        
+        .menu-bar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .menu-bar ul li {
+            padding: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .menu-bar ul li:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .menu-icon {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        
+        .menu-icon .bar {
+            width: 30px;
+            height: 3px;
+            background-color: #3498db;
+            margin: 6px 0;
+            transition: 0.4s;
+        }
+        
+        .menu-icon:hover .bar {
+            background-color: #2980b9;
+        }
+        /* Rest of your existing CSS */
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .menu-bar {
+            position: fixed;
+            top: 60px;
+            /* Adjust based on menu icon position */
+            left: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            display: none;
+            /* Initially hidden */
+            z-index: 1000;
+        }
+        
+        .menu-bar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .menu-bar ul li {
+            padding: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .menu-bar ul li:hover {
+            background-color: #f5f5f5;
+        }
+        
+
+        /* Logout button styles */
+        .logout-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+
+
+        /* Popup Modal Styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 10%; /* Position at the top */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-align: center;
+        }
+
+        .modal.show {
+            display: block; /* Show the modal */
+        }
+
+        .modal-content {
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background-color: #2980b9;
+        }
+          /* Print styles */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                background: none;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 2cm;
+                max-width: none;
+            }
+
+            .button-group,
+            .message {
+                display: none !important;
+            }
+
+            input,
+            textarea {
+                border: 1px solid #000;
+            }
+        }
+        .print-button {
+            background-color: #4b5563;
+            color: white;
+        }
+
+        .print-button:hover {
+            background-color: #374151;
+        }
+        #records-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        #records-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        #records-table th,
+        #records-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        #records-table th {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        #records-table tr:hover {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="menu-icon" id="menu-icon">
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+    </div>
+
+    Menu Bar (initially hidden) -->
+        <!-- <div class="menu-bar" id="menu-bar">
+            <ul>
+                <li><a href="records.html" id="records">Records</a></li>
+            </ul>
+        </div>
+        <!- Success Popup -->
+        <!--<div id="successPopup" class="popup">
+            <div class="popup-content">
+                <div class="popup-icon">✓</div>
+                <div class="popup-message">Response submitted successfully!</div>
+            </div>
+            <button class="popup-close" onclick="closePopup()">OK</button>
+        </div> -->
+
+        <!-- Logo Container -->
+        <!--<div class="logo-container">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOrQfRBRutwHhu0Uyf6-pKVKkb2uiwCxVlbg&s" 
+                alt="SASI College Logo" 
+                width="800" 
+                height="120">
+        </div>
+        <div class="boards-container">
+        <div class="board">
+        <h2>Visitor Registration</h2> -->
+        
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>College Visitor Registration</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-96x96.png') }}" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest') }}">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      color: #333;
+      background-color: #f5f5f5;
+      line-height: 1.6;
+    }
+
+    .logo-container {
+      text-align: center;
+      padding: 2rem 0;
+      background-color: white;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .logo-container:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .logo {
+      height: 60px;
+      transition: filter 0.3s ease;
+    }
+
+    .logo:hover {
+      filter: brightness(1.1);
+    }
+
+    .boards-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .board {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid #e1e8ed;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(52, 152, 219, 0.05);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .board:hover {
+      transform: translateY(-5px) scale(1.01);
+      box-shadow: 0 10px 20px rgba(52, 152, 219, 0.15);
+      border-color: #3498db;
+    }
+
+    .board:hover::before {
+      opacity: 1;
+    }
+
+    .board h2 {
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      text-align: center;
+      position: relative;
+      padding-bottom: 0.5rem;
+    }
+
+    .board h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
+      background-color: #3498db;
+      transition: width 0.3s ease;
+    }
+
+    .board:hover h2::after {
+      width: 50%;
+    }
+
+    .photo-capture {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .photo-preview {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px solid #3498db;
+      margin: 0 auto 1rem;
+      overflow: hidden;
+      position: relative;
+      background: #f5f5f5;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(52, 152, 219, 0.2);
+    }
+
+    .photo-preview:hover {
+      border-color: #2980b9;
+      box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+      transform: scale(1.02);
+    }
+
+    .photo-preview img,
+    .photo-preview video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .capture-btn {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      margin: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .capture-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(231, 76, 60, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+    }
+
+    .capture-btn:hover {
+      background: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+    }
+
+    .capture-btn:hover::before {
+      width: 300%;
+      height: 300%;
+    }
+
+    .capture-btn.retake {
+      background: #e74c3c;
+    }
+
+    .capture-btn.retake:hover {
+      background: #c0392b;
+    }
+
+    .input-group, .detail-group {
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .input-group:hover, .detail-group:hover {
+      transform: translateX(5px);
+    }
+
+    .input-group label, .detail-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #555;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .input-group:hover label, .detail-group:hover label {
+      color: #3498db;
+    }
+
+    .input-group input, select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .input-group input:hover, select:hover {
+      border-color: #3498db;
+      box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .input-group input:focus, select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 12px rgba(52, 152, 219, 0.4);
+    }
+
+    .department-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .dept-btn {
+      flex: 1;
+      padding: 0.75rem;
+      border: 2px solid #3498db;
+      background: white;
+      color: #3498db;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dept-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(52, 152, 219, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+    }
+
+    .dept-btn:hover {
+      background: #3498db;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+    }
+
+    .dept-btn:hover::before {
+      width: 300%;
+      height: 300%;
+    }
+
+    .dept-btn.active {
+      background: #3498db;
+      color: white;
+      transform: scale(0.98);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .course-dropdown {
+      display: none;
+      margin-top: 1rem;
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    .course-dropdown.active {
+      display: block;
+    }
+
+    .submit-btn, .action-btn {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-bottom: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::after, .action-btn::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+    }
+
+    .submit-btn:hover::after, .action-btn:hover::after {
+      width: 300%;
+      height: 300%;
+    }
+
+    .submit-btn:hover, .action-btn:hover {
+      background-color: #2980b9;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    .submit-btn:active, .action-btn:active {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .clear-btn {
+      background-color: #e74c3c;
+    }
+
+    .clear-btn:hover {
+      background-color: #c0392b;
+    }
+
+    .detail-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid #e1e8ed;
+      margin: 1rem 0;
+      transition: all 0.3s ease;
+    }
+
+    .detail-group:hover {
+      border-color: #3498db;
+      background: rgba(52, 152, 219, 0.05);
+      transform: translateX(5px);
+    }
+
+    .detail-group label {
+      font-weight: 600;
+      margin-bottom: 0;
+    }
+
+    .detail-group span {
+      color: #2c3e50;
+      transition: all 0.3s ease;
+    }
+
+    .detail-group:hover span {
+      color: #3498db;
+      transform: translateX(5px);
+    }
+
+    .sender-section {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 2px solid #eee;
+      transition: all 0.3s ease;
+    }
+
+    .sender-section:hover {
+      border-top-color: #3498db;
+      background-color: rgba(52, 152, 219, 0.05);
+      padding: 1rem;
+      border-radius: 5px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #visitor-details > div {
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1em;
+    }
+
+    select:hover {
+      border-color: #3498db;
+      box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 12px rgba(52, 152, 219, 0.4);
+    }
+    .menu-bar {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      padding: 10px;
+      display: none; /* Initially hidden */
+    }
+
+    .menu-bar.active {
+      display: block;
+    }
+
+    .menu-bar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .menu-bar ul li {
+      padding: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .menu-bar ul li:hover {
+      background-color: #f5f5f5;
+    }
+
+    .menu-icon {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      cursor: pointer;
+      z-index: 1000;
+    }
+
+    .menu-icon .bar {
+      width: 30px;
+      height: 3px;
+      background-color: #3498db;
+      margin: 6px 0;
+      transition: 0.4s;
+    }
+
+    .menu-icon:hover .bar {
+      background-color: #2980b9;
+    }
+
+    /* Rest of your existing CSS */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    .menu-bar {
+  position: fixed;
+  top: 60px; /* Adjust based on menu icon position */
+  left: 20px;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+  display: none; /* Initially hidden */
+  z-index: 1000;
+}
+
+.menu-bar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu-bar ul li {
+  padding: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.menu-bar ul li:hover {
+  background-color: #f5f5f5;
+}
+
+    .logout-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+.logout-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+}
+
+.logout-btn {
+  background-color: #e74c3c; /* Red color for logout button */
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+  background-color: #c0392b; /* Darker red on hover */
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+}
+/* Records Container Styles */
+/* Records Container Styles */
+#records-container {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 20px;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+#records-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+#records-table th, #records-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+#records-table th {
+  background-color: #3498db;
+  color: white;
+}
+
+#records-table tr:hover {
+  background-color: #f1f1f1;
+}
+  </style>
+</head>
+<body>
+  <div class="menu-icon" id="menu-icon">
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+  </div>
+  
+  <!-- Menu Bar (initially hidden) -->
+    <div class="menu-bar" id="menu-bar">
+      <ul>
+        <li><a href="records.html" id="records">Records</a></li>
+      </ul>
+    </div>
+  
+  <div class="logo-container">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOrQfRBRutwHhu0Uyf6-pKVKkb2uiwCxVlbg&s" 
+    alt="SASI College Logo" 
+    width="500" 
+    height="90">
+  </div>
+
+  <div class="boards-container">
+    <div class="board">
+      <h2>Visitor Registration</h2>
+      
+      <div class="photo-capture">
+        <div class="photo-preview">
+          <video id="video" autoplay playsinline style="display: none;"></video>
+          <img id="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E" alt="Profile placeholder">
+        </div>
+        <button id="start-camera" class="capture-btn">Start Camera</button>
+        <button id="capture" class="capture-btn" style="display: none;">Take Photo</button>
+        <button id="retake" class="capture-btn retake" style="display: none;">Retake</button>
+      </div>
+      
+      <form id="registration-form">
+        <div class="input-group">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required placeholder="Enter your name">
+        </div>
+       
+        <div class="input-group">
+          <label for="phone">Phone No.</label>
+          <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+        </div>
+       
+        <div class="input-group">
+          <label for="purpose">Purpose of Visit</label>
+          <select id="purpose" name="purpose" required>
+            <option value="">Select Purpose</option>
+            <option value="Use">Use</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+       
+        <div class="input-group">
+          <label>Department</label>
+          <div class="department-buttons">
+            <button type="button" class="dept-btn" data-dept="B-Tech">B-Tech</button>
+            <button type="button" class="dept-btn" data-dept="MBA">MBA</button>
+            <button type="button" class="dept-btn" data-dept="DIP">DIP</button>
+          </div>
+          
+          <div id="cse-dropdown" class="course-dropdown">
+            <select id="cse-branch" name="cse-branch">
+              <option value="">Select CSE Branch</option>
+              <option value="CIC">CIC</option>
+              <option value="CSE">CSE</option>
+              <option value="CSM">CSM</option>
+              <option value="CSD">CSD</option>
+            </select>
+          </div>
+
+          <div id="mba-dropdown" class="course-dropdown">
+            <select id="mba-branch" name="mba-branch">
+              <option value="">Select MBA Course</option>
+              <option value="t1">T1</option>
+              <option value="t1">T1</option>
+            </select>
+          </div>
+
+          <div id="dip-dropdown" class="course-dropdown">
+            <select id="dip-branch" name="dip-branch">
+              <option value="">Select DIP Course</option>
+              <option value="d1">D1</option>
+              <option value="d3">D3</option>
+            </select>
+          </div>
+
+          <input type="hidden" id="department" name="department" required>
+        </div>
+       
+        <div class="input-group">
+          <label for="block">Block Name</label>
+          <select id="block" name="block" required>
+            <option value="">Select Block</option>
+            <option value="CV Raman">CV Raman</option>
+            <option value="Tesla">Tesla</option>
+          </select>
+        </div>
+       
+        <div class="input-group">
+          <label for="meeting">Meeting Target</label>
+          <select id="meeting" name="meeting" required>
+            <option value="">Select Meeting Target</option>
+            <option value="HOD">HOD</option>
+            <option value="Dean">Dean</option>
+            <option value="Faculty">Faculty</option>
+          </select>
+        </div>
+      
+        <div class="input-group" id="facultyGroup" style="display: none;">
+          <label for="faculty">Select Faculty</label>
+          <select id="faculty" name="faculty">
+            <!-- Faculty names will be dynamically added here -->
+          </select>
+        </div>
+
+        <button type="submit" class="submit-btn">Submit Response</button>
+      </form>
+    </div>
+   <!-- Logout Button -->
+<div class="logout-container">
+  <button class="logout-btn" id="logout-btn">Logout</button>
+</div>
+
+    <div class="board">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOrQfRBRutwHhu0Uyf6-pKVKkb2uiwCxVlbg&s" 
+     alt="SASI College Logo" 
+     width="500" 
+     height="90">
+      <h2>Visitor Details</h2>
+      <div id="visitor-details">
+        <div class="detail-group">
+          <label>Photo:</label>
+          <div class="photo-preview" style="width: 80px; height: 80px;">
+            <img id="detail-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E" alt="Visitor photo">
+          </div>
+        </div>
+        
+        <div class="detail-group">
+          <label>Name:</label>
+          <span id="detail-name"></span>
+        </div>
+       
+        <div class="detail-group">
+          <label>Phone No:</label>
+          <span id="detail-phone"></span>
+        </div>
+       
+        <div class="detail-group">
+          <label>Purpose of Visit:</label>
+          <span id="detail-purpose"></span>
+        </div>
+       
+        <div class="detail-group">
+          <label>Department:</label>
+          <span id="detail-department"></span>
+        </div>
+       
+        <div class="detail-group">
+          <label>Block Name:</label>
+          <span id="detail-block"></span>
+        </div>
+       
+        <div class="detail-group">
+          <label>Meeting Target:</label>
+          <span id="detail-meeting"></span>
+        </div>
+       
+        <div class="detail-group">
+          <label>Sign:</label>
+          <span id="detail-sign">_</span>
+        </div>
+       
+        <button id="print-btn" class="action-btn">Print</button>
+      </div>
+     
+      <button id="clear-btn" class="action-btn clear-btn">Clear Data</button>
+     
+      <div class="sender-section">
+             <div class="input-group">
+          <label for="block">Sender Name :</label>
+          <select id="block" name="block" required>
+            <option value="">Select Name</option>
+            <option value="Ram">rama</option>
+            <option value="ovel">vera</option>
+          </select>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // Get references to the menu icon, menu bar, records option, and records container
+  const menuIcon = document.getElementById('menu-icon');
+const menuBar = document.getElementById('menu-bar');
+const recordsOption = document.getElementById('records');
+const recordsContainer = document.getElementById('records-container');
+
+// Toggle menu bar visibility when menu icon is clicked
+menuIcon.addEventListener('click', () => {
+  menuBar.style.display = menuBar.style.display === 'block' ? 'none' : 'block';
+});
+
+// Show records container and populate data when "Records" is clicked
+recordsOption.addEventListener('click', () => {
+  // Toggle visibility of the records container
+  recordsContainer.style.display = recordsContainer.style.display === 'block' ? 'none' : 'block';
+
+  // Populate the records table (if not already populated)
+  if (recordsContainer.style.display === 'block') {
+    displayRecords();
+  }
+});
+
+// Sample visitor data (replace with data from your backend)
+const visitorData = [
+  { name: "John Doe", phone: "1234567890", purpose: "Admission", department: "CSE", block: "CV Raman", meeting: "HOD" },
+  { name: "Jane Smith", phone: "9876543210", purpose: "Interview", department: "MBA", block: "Tesla", meeting: "Dean" },
+  { name: "Alice Johnson", phone: "5555555555", purpose: "Visit", department: "DIP", block: "CV Raman", meeting: "Faculty" },
+];
+
+// Function to display records in the table
+function displayRecords() {
+  const tbody = document.querySelector("#records-table tbody");
+
+  // Clear existing rows
+  tbody.innerHTML = "";
+
+  // Add rows for each visitor
+  visitorData.forEach(visitor => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${visitor.name}</td>
+      <td>${visitor.phone}</td>
+      <td>${visitor.purpose}</td>
+      <td>${visitor.department}</td>
+      <td>${visitor.block}</td>
+      <td>${visitor.meeting}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+// Get the logout button
+const logoutBtn = document.getElementById('logout-btn');
+
+// Add click event listener to the logout button
+logoutBtn.addEventListener('click', () => {
+  // Perform logout actions (e.g., clear session, redirect, etc.)
+  alert('You have been logged out successfully!');
+  window.location.href = '/login'; // Redirect to login page
+});
+    document.addEventListener('DOMContentLoaded', () => {
+      const video = document.getElementById('video');
+      const photo = document.getElementById('photo');
+      const detailPhoto = document.getElementById('detail-photo');
+      const startButton = document.getElementById('start-camera');
+      const captureButton = document.getElementById('capture');
+      const retakeButton = document.getElementById('retake');
+      const registrationForm = document.getElementById('registration-form');
+      const deptButtons = document.querySelectorAll('.dept-btn');
+      const departmentInput = document.getElementById('department');
+      const cseDropdown = document.getElementById('cse-dropdown');
+      const mbaDropdown = document.getElementById('mba-dropdown');
+      const dipDropdown = document.getElementById('dip-dropdown');
+      const clearBtn = document.getElementById('clear-btn');
+      const printBtn = document.getElementById('print-btn');
+      let stream = null;
+
+      startButton.addEventListener('click', async () => {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          video.srcObject = stream;
+          video.style.display = 'block';
+          photo.style.display = 'none';
+          startButton.style.display = 'none';
+          captureButton.style.display = 'inline-block';
+        } catch (err) {
+          console.error('Error accessing camera:', err);
+          alert('Unable to access camera. Please make sure you have granted camera permissions.');
+        }
+      });
+
+      captureButton.addEventListener('click', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const photoData = canvas.toDataURL('image/png');
+        photo.src = photoData;
+        detailPhoto.src = photoData;
+        
+        stream.getTracks().forEach(track => track.stop());
+        video.style.display = 'none';
+        photo.style.display = 'block';
+        captureButton.style.display = 'none';
+        retakeButton.style.display = 'inline-block';
+      });
+
+      retakeButton.addEventListener('click', () => {
+        const placeholderSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E";
+        photo.src = placeholderSvg;
+        detailPhoto.src = placeholderSvg;
+        retakeButton.style.display = 'none';
+        startButton.style.display = 'inline-block';
+      });
+
+      deptButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          deptButtons.forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          const dept = button.dataset.dept;
+          
+          cseDropdown.classList.remove('active');
+          mbaDropdown.classList.remove('active');
+          dipDropdown.classList.remove('active');
+          
+          switch(dept) {
+            case 'B-Tech':
+              cseDropdown.classList.add('active');
+              departmentInput.value = '';
+              break;
+            case 'MBA':
+              mbaDropdown.classList.add('active');
+              departmentInput.value = '';
+              break;
+            case 'DIP':
+              dipDropdown.classList.add('active');
+              departmentInput.value = '';
+              break;
+          }
+        });
+      });
+
+      const courseSelects = [
+        document.getElementById('cse-branch'),
+        document.getElementById('mba-branch'),
+        document.getElementById('dip-branch')
+      ];
+
+      courseSelects.forEach(select => {
+        select.addEventListener('change', (e) => {
+          const selectedCourse = e.target.value;
+          if (selectedCourse) {
+            departmentInput.value = selectedCourse;
+            document.getElementById('detail-department').textContent = selectedCourse.toUpperCase();
+          } else {
+            departmentInput.value = '';
+            document.getElementById('detail-department').textContent = '';
+          }
+        });
+      });
+
+      const inputFields = registrationForm.querySelectorAll('input[type="text"], input[type="tel"], select');
+      inputFields.forEach(input => {
+        input.addEventListener('input', () => {
+          const detailElement = document.getElementById(`detail-${input.id}`);
+          if (detailElement) {
+            detailElement.textContent = input.value;
+            detailElement.style.animation = 'none';
+            detailElement.offsetHeight;
+            detailElement.style.animation = 'fadeIn 0.3s ease forwards';
+          }
+        });
+        
+
+        if (input.tagName === 'SELECT') {
+          input.addEventListener('change', () => {
+            const detailElement = document.getElementById(`detail-${input.id}`);
+            if (detailElement) {
+              detailElement.textContent = input.value;
+              detailElement.style.animation = 'none';
+              detailElement.offsetHeight;
+              detailElement.style.animation = 'fadeIn 0.3s ease forwards';
+            }
+          });
+        }
+      });
+      const meetingSelect = document.getElementById('meeting');
+    const facultyGroup = document.getElementById('facultyGroup');
+    const facultySelect = document.getElementById('faculty');
+
+    // Predefined faculty names
+    const facultyNames = ["Dr. John Doe", "Dr. Jane Smith", "Dr. Emily White"];
+
+    meetingSelect.addEventListener('change', () => {
+      if (meetingSelect.value === 'Faculty') {
+        // Show faculty dropdown
+        facultyGroup.style.display = 'block';
+
+        // Clear existing options
+        facultySelect.innerHTML = '';
+
+        // Add an initial "Select Faculty" option
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Select Faculty';
+        facultySelect.appendChild(defaultOption);
+
+        // Dynamically populate faculty names in the dropdown
+        facultyNames.forEach(name => {
+          const option = document.createElement('option');
+          option.value = name;
+          option.textContent = name;
+          facultySelect.appendChild(option);
+        });
+      } else {
+        // Hide faculty dropdown for other selections
+        facultyGroup.style.display = 'none';
+        facultySelect.innerHTML = ''; // Clear faculty options
+      }
+    });
+
+      registrationForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(registrationForm);
+        const data = Object.fromEntries(formData);
+       
+        Object.entries(data).forEach(([key, value]) => {
+          const detailElement = document.getElementById(`detail-${key}`);
+          if (detailElement) {
+            detailElement.textContent = value;
+            detailElement.style.animation = 'none';
+            detailElement.offsetHeight;
+            detailElement.style.animation = 'fadeIn 0.3s ease forwards';
+          }
+        });
+       
+        registrationForm.reset();
+        deptButtons.forEach(btn => btn.classList.remove('active'));
+        cseDropdown.style.display = 'none';
+        mbaDropdown.style.display = 'none';
+        dipDropdown.style.display = 'none';
+      });
+
+      clearBtn.addEventListener('click', () => {
+        const placeholderSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E";
+        photo.src = placeholderSvg;
+        detailPhoto.src = placeholderSvg;
+        retakeButton.style.display = 'none';
+        startButton.style.display = 'inline-block';
+        
+        const detailSpans = document.querySelectorAll('#visitor-details span');
+        detailSpans.forEach(span => {
+          if (span.id === 'detail-sign') {
+            span.textContent = '_';
+          } else {
+            span.textContent = '';
+          }
+          span.style.animation = 'none';
+          span.offsetHeight;
+          span.style.animation = 'fadeIn 0.3s ease forwards';
+        });
+        
+        document.getElementById('sender').value = '';
+        registrationForm.reset();
+        deptButtons.forEach(btn => btn.classList.remove('active'));
+        cseDropdown.style.display = 'none';
+        mbaDropdown.style.display = 'none';
+        dipDropdown.style.display = 'none';
+      });
+
+      const senderSelect = document.getElementById('sender');
+      senderSelect.addEventListener('change', (e) => {
+        const detailElement = document.getElementById('detail-sender');
+        if (detailElement) {
+          detailElement.textContent = e.target.value;
+          detailElement.style.animation = 'none';
+          detailElement.offsetHeight;
+          detailElement.style.animation = 'fadeIn 0.3s ease forwards';
+        }
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+    });
+  </script>
+</body>
+</html>
+        
